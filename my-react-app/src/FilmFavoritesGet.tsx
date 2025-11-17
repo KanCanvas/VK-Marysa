@@ -1,7 +1,10 @@
 import React, {useState} from "react";
+import { getPosterSrc } from "./posterUtils";
 
 interface Film {
-    filmId: string
+    filmId?: string | number;
+    id?: string | number;
+    poster?: string;
 }
 
 // Компонент для получение фильмов в базе данных
@@ -34,11 +37,13 @@ export const FilmFavoritesGet: React.FC = () => {
         <div>
             <button onClick={() => handleFilmFavoritesGet()}>Загрузить избранное</button>
             <ul>
-                {favorites.map(film => 
-                    <li key={film.filmId}>
-                         <img src={`/src/IMG/genre${film.filmId}.png `} />
+                {favorites.map(film => {
+                    const posterSrc = film.poster?.trim() || getPosterSrc(film.filmId ?? film.id ?? "");
+                    return (
+                    <li key={String(film.id ?? film.filmId ?? Math.random())}>
+                         <img src={posterSrc || undefined} />
                     </li>
-                )}
+                )})}
             </ul>
         </div>
     )
