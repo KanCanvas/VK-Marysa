@@ -1,25 +1,33 @@
 import React from "react";
+import { getPosterSrc } from "./posterUtils";
 
 export const PageFilm: React.FC = () => {
     //URL Полученные с ответа бэка после запроса к нему
     const url = localStorage.getItem("URL");
+    const normalizedUrl = url?.trim() || "";
     const storedFilmIdRaw = localStorage.getItem("FILM_ID");
-    const filmIdFromStorage = storedFilmIdRaw ? Number(storedFilmIdRaw) : undefined;
+    const filmIdFromStorage = (() => {
+        if (!storedFilmIdRaw) return undefined;
+        const parsed = Number(storedFilmIdRaw);
+        return Number.isFinite(parsed) ? parsed : undefined;
+    })();
     const filmIdFromUrl = (() => {
         const match = url?.match(/(\d+)(?!.*\d)/); // последняя группа цифр в строке
         return match ? Number(match[1]) : undefined;
     })();
-    const filmId = Number.isFinite(filmIdFromStorage as number)
-        ? (filmIdFromStorage as number)
-        : (Number.isFinite(filmIdFromUrl as number) ? (filmIdFromUrl as number) : undefined);
+    const filmId = filmIdFromStorage ?? filmIdFromUrl;
+    const posterSrc = normalizedUrl || (filmId !== undefined ? getPosterSrc(filmId) : "");
 
     // FilmName Полученный с ответа бэка после запроса к нему
     const filmname = localStorage.getItem("DataFilmName");
 
     const handleFavoritesSubmit = async () => {
-        if (!filmId || Number.isNaN(filmId)) {
+        if (filmId === undefined || Number.isNaN(filmId)) {
             console.warn("filmId is invalid", filmId);
             return;
+        }
+        if (!posterSrc) {
+            console.warn("posterSrc is missing");
         }
         try{
             const token: string | null = localStorage.getItem("token");
@@ -30,7 +38,11 @@ export const PageFilm: React.FC = () => {
                     Authorization: `Bearer ${token}`,
 
                 },
-                body: JSON.stringify({ filmId }),
+                body: JSON.stringify({
+                    filmId,
+                    poster: posterSrc,
+                    name: filmname?.trim() || undefined,
+                }),
             })
             if(response.ok){
                 console.log("Succes");
@@ -44,6 +56,9 @@ export const PageFilm: React.FC = () => {
             console.log("finally")
         }
     }
+
+    // Доравботать данный массив для описание фильмов для каждого индивидуально
+    const arraydescriptionFilm = ["1", "2", "Увлекательные приключения самого известного сыщика всех времен"];
 
     return (
         <div style={{
@@ -78,7 +93,7 @@ export const PageFilm: React.FC = () => {
                         boxShadow: "0 10px 30px rgba(0,0,0,0.45)"
                     }}>
                         <img
-                            src={url || undefined}
+                            src={posterSrc || undefined}
                             alt="Постер фильма"
                             style={{ display: "block", width: "100%", height: "auto" }}
                         />
@@ -107,7 +122,6 @@ export const PageFilm: React.FC = () => {
                         <button
                             onClick={() => {
                                 handleFavoritesSubmit();
-                                alert(String(filmId));
                             }}>
                             Избранное
                         </button>
@@ -209,8 +223,7 @@ export const PageFilm: React.FC = () => {
                     }}>
                         <h2 style={{ margin: 0, marginBottom: 8, fontSize: 18, color: "#f3f4f6" }}>Описание</h2>
                         <p style={{ margin: 0, color: "#9ca3af", lineHeight: 1.7 }}>
-                            Захватывающая история о герое, которому предстоит сделать невозможный выбор.
-                            Великолепные визуальные эффекты, мощный саундтрек и интригующий сюжет.
+                            {arraydescriptionFilm[Number(filmId) - 1]}
                         </p>
                     </div>
 

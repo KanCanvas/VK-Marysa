@@ -206,6 +206,7 @@ export const Profile = () => {
 
         const data: UserProfile = await response.json();
         setUserData(data); // Сохраняем имя и email пользователя
+        localStorage.setItem("userDataName", data?.name);
       } catch (err) {
         console.error('Failed to fetch profile:', err)
         setError('Failed to fetch profile');
@@ -229,189 +230,145 @@ export const Profile = () => {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'linear-gradient(135deg, #0d1a28 0%, #1a2f3d 100%)',
+      background: '#0e1c2a',
       backgroundAttachment: 'fixed',
-      padding: '20px',
-      boxSizing: 'border-box'
+      padding: 0,
+      boxSizing: 'border-box',
+      color: '#fff'
     }}>
       {/* Header */}
       <header style={{
         width: '100%',
-        maxWidth: '1400px',
-        margin: '0 auto 40px',
-        padding: '20px',
-        background: 'rgba(255, 255, 255, 0.05)',
-        borderRadius: '16px',
-        backdropFilter: 'blur(10px)',
-        border: '1px solid rgba(255, 255, 255, 0.1)',
-        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
+        maxWidth: '1920px',
+        margin: '0 auto',
+        padding: '20px 40px',
+        background: 'transparent',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '20px'
+        gap: '40px',
+        flexWrap: 'wrap'
       }}>
-        {/* Logo */}
-        <img 
-          src='/src/IMG/маруся white.png'  
-          alt='Логотип' 
-          style={{ 
-            width: '120px',  
-            height: 'auto', 
-            cursor: 'pointer',
-            filter: 'drop-shadow(0 4px 12px rgba(100, 181, 246, 0.3))',
-            transition: 'transform 0.3s ease'
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'scale(1.05)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'scale(1)';
-          }}
-        />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '40px', flexShrink: 0 }}>
+          <img 
+            src='/src/IMG/маруся white.png'  
+            alt='Логотип' 
+            style={{ 
+              width: '120px',  
+              height: 'auto', 
+              cursor: 'pointer',
+              flexShrink: 0
+            }}
+            onClick={() => navigate("/profile")}
+          />
+          
+          <nav style={{ display: 'flex', gap: '32px', alignItems: 'center' }}>
+            <Link 
+              to="/profile"
+              style={{
+                color: '#fff',
+                textDecoration: 'none',
+                fontSize: '16px',
+                fontWeight: 500,
+                borderBottom: '2px solid #fff',
+                paddingBottom: '4px'
+              }}
+            >
+              Главная
+            </Link>
+            <Link 
+              to="/profile/genre"
+              style={{
+                color: 'rgba(255, 255, 255, 0.7)',
+                textDecoration: 'none',
+                fontSize: '16px',
+                fontWeight: 500,
+                transition: 'color 0.3s ease'
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.color = '#fff'}
+              onMouseLeave={(e) => e.currentTarget.style.color = 'rgba(255, 255, 255, 0.7)'}
+            >
+              Жанры
+            </Link>
+          </nav>
+        </div>
 
-        {/* Search */}
-        <div style={{ flex: '1', maxWidth: '500px', minWidth: '250px' }}>
-          <input
-            placeholder='Название фильма или рейтинг'
-            value={onInput}
+        <div style={{ 
+          flex: '1', 
+          maxWidth: '400px', 
+          minWidth: '250px',
+          position: 'relative'
+        }}>
+          <div style={{
+            position: 'absolute',
+            left: '12px',
+            top: '50%',
+            transform: 'translateY(-50%)',
+            color: 'rgba(255, 255, 255, 0.5)',
+            fontSize: '18px'
+          }}>
+            🔍
+          </div>
+          <input 
+            placeholder="Поиск" 
+            value={onInput} 
             onChange={funcTargetInput}
             style={{
               width: '100%', 
-              padding: '12px 18px', 
+              padding: '12px 18px 12px 40px', 
               fontSize: '15px', 
-              border: '2px solid rgba(255, 255, 255, 0.1)', 
-              borderRadius: '12px', 
+              border: 'none', 
+              borderRadius: '8px', 
               outline: 'none',
-              background: 'rgba(255, 255, 255, 0.05)',
+              background: 'rgba(255, 255, 255, 0.1)',
               color: '#fff',
-              backdropFilter: 'blur(10px)',
-              boxShadow: '0 4px 15px rgba(0, 0, 0, 0.2)',
               transition: 'all 0.3s ease'
             }}
             onFocus={(e) => {
-              e.currentTarget.style.borderColor = '#64b5f6';
-              e.currentTarget.style.boxShadow = '0 0 0 3px rgba(100, 181, 246, 0.2), 0 4px 15px rgba(0, 0, 0, 0.2)';
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
             }}
             onBlur={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
-              e.currentTarget.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.2)';
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
             }}
           />
         </div>
 
-        {/* Navigation Buttons */}
-        <div style={{
-          display: "flex",
-          gap: "12px",
-          flexWrap: 'wrap'
-        }}>
-          <button style={{
-            padding: "12px 24px",
-            background: "linear-gradient(135deg, #4a90e2 0%, #357abd 100%)",
-            border: "none",
-            borderRadius: "12px",
-            cursor: "pointer",
-            transition: "all 0.3s ease",
-            boxShadow: "0 4px 15px rgba(74, 144, 226, 0.3)"
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.boxShadow = '0 6px 20px rgba(74, 144, 226, 0.4)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = '0 4px 15px rgba(74, 144, 226, 0.3)';
-          }}
+        {userData ? (
+          <div
+            onClick={() => {
+              navigate("/account")
+            }
+            }
           >
-            <Link to="/profile/genre" style={{
-              color: "white",
-              textDecoration: "none",
-              fontWeight: 600
-            }}>
-              Жанры
-            </Link>
-          </button>
-          <button style={{
-            padding: "12px 24px",
-            background: "linear-gradient(135deg, #4a90e2 0%, #357abd 100%)",
-            border: "none",
-            borderRadius: "12px",
-            cursor: "pointer",
-            transition: "all 0.3s ease",
-            boxShadow: "0 4px 15px rgba(74, 144, 226, 0.3)"
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.boxShadow = '0 6px 20px rgba(74, 144, 226, 0.4)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = '0 4px 15px rgba(74, 144, 226, 0.3)';
-          }}
-          >
-            <Link to="/profile" style={{
-              color: "white",
-              textDecoration: "none",
-              fontWeight: 600
-            }}>
-              Главная
-            </Link>
-          </button>
-          <button 
-            onClick={openRatingsStats}
-            style={{
-              padding: "12px 24px",
-              background: "linear-gradient(135deg, #4caf50 0%, #43a047 100%)",
-              color: "white",
-              border: "none",
-              borderRadius: "12px",
-              cursor: "pointer",
-              fontWeight: 600,
-              transition: "all 0.3s ease",
-              boxShadow: "0 4px 15px rgba(76, 175, 80, 0.3)"
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-2px)';
-              e.currentTarget.style.boxShadow = '0 6px 20px rgba(76, 175, 80, 0.4)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 4px 15px rgba(76, 175, 80, 0.3)';
-            }}
-          >
-            Мои рейтинги
-          </button>
+            {userData.name}
+          </div>
+        ) : (
           <button 
             onClick={openModal} 
             style={{
-              padding: '12px 24px', 
-              background: 'linear-gradient(135deg, #4a90e2 0%, #357abd 100%)', 
+              padding: '10px 24px', 
+              background: 'transparent', 
               color: '#fff', 
-              border: 'none', 
-              borderRadius: '12px', 
+              border: '1px solid rgba(255, 255, 255, 0.3)', 
+              borderRadius: '8px', 
               cursor: 'pointer', 
               fontSize: '15px', 
-              fontWeight: 600, 
-              boxShadow: '0 4px 15px rgba(74, 144, 226, 0.4)', 
-              transition: 'all 0.3s ease'
+              fontWeight: 500, 
+              transition: 'all 0.3s ease',
+              flexShrink: 0
             }} 
             onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-2px)';
-              e.currentTarget.style.boxShadow = '0 6px 20px rgba(74, 144, 226, 0.5)';
-              e.currentTarget.style.background = 'linear-gradient(135deg, #5ba0f2 0%, #4087cd 100%)';
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
+              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.5)';
             }} 
             onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 4px 15px rgba(74, 144, 226, 0.4)';
-              e.currentTarget.style.background = 'linear-gradient(135deg, #4a90e2 0%, #357abd 100%)';
+              e.currentTarget.style.background = 'transparent';
+              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.3)';
             }}
           >
-            {userData ? 'Аккаунт' : 'Войти'}
+            Войти
           </button>
-        </div>
+        )}
       </header>
 
       <Modal isOpen={open} onClose={closeModal}>
@@ -503,6 +460,7 @@ export const Profile = () => {
             <button
               onClick={async () => {
                 await localStorage.removeItem("token");
+                await localStorage.removeItem("userDataName");
                 navigate("/");
               }}
               style={{
@@ -535,137 +493,184 @@ export const Profile = () => {
       {/* Hero Section - Featured Film */}
       <div style={{
         width: '100%',
-        maxWidth: '1400px',
-        margin: '0 auto 60px',
-        position: 'relative',
-        borderRadius: '20px',
-        overflow: 'hidden',
-        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
-        background: 'rgba(255, 255, 255, 0.03)',
-        border: '1px solid rgba(255, 255, 255, 0.1)'
+        maxWidth: '1920px',
+        margin: '0 auto',
+        padding: '60px 40px',
+        display: 'grid',
+        gridTemplateColumns: '1fr 1fr',
+        gap: '60px',
+        alignItems: 'center'
       }}>
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: '40px',
-          alignItems: 'center',
-          padding: 'clamp(24px, 4vw, 40px)'
-        }}>
-          {/* Left side - Film Info */}
-          <div style={{ zIndex: 2 }}>
-            <h1 style={{
-              fontSize: 'clamp(32px, 5vw, 56px)',
-              fontWeight: 700,
-              marginBottom: '20px',
-              background: 'linear-gradient(135deg, #64b5f6 0%, #90caf9 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-              lineHeight: '1.2'
-            }}>
-              {textContent}
-            </h1>
-            <div style={{
+        {/* Left side - Film Info */}
+        <div>
+          {/* Rating, Year, Genre, Duration */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '16px',
+            marginBottom: '20px',
+            flexWrap: 'wrap'
+          }}>
+            <span style={{
               display: 'flex',
-              gap: '16px',
-              flexWrap: 'wrap',
               alignItems: 'center',
-              marginTop: '30px'
+              gap: '4px',
+              fontSize: '18px',
+              fontWeight: 600,
+              color: '#ffd700'
             }}>
-              <button 
-                onClick={openModalFilm} 
-                style={{
-                  padding: '14px 32px',
-                  background: 'linear-gradient(135deg, #4a90e2 0%, #357abd 100%)',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '12px',
-                  cursor: 'pointer',
-                  fontSize: '16px',
-                  fontWeight: 600,
-                  transition: 'all 0.3s ease',
-                  boxShadow: '0 4px 15px rgba(74, 144, 226, 0.3)'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.boxShadow = '0 6px 20px rgba(74, 144, 226, 0.4)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = '0 4px 15px rgba(74, 144, 226, 0.3)';
-                }}
-              >
-                Смотреть трейлер
-              </button>
-              <button
-                onClick={Repa}
-                style={{
-                  padding: '14px 24px',
-                  background: 'rgba(255, 255, 255, 0.1)',
-                  color: 'white',
-                  border: '2px solid rgba(255, 255, 255, 0.2)',
-                  borderRadius: '12px',
-                  cursor: 'pointer',
-                  fontSize: '16px',
-                  fontWeight: 600,
-                  transition: 'all 0.3s ease',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
-                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.3)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
-                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)';
-                }}
-              >
-                <img 
-                  src='./src/IMG/button.png' 
-                  alt='Refresh'
-                  style={{
-                    width: '24px',
-                    height: '24px',
-                    filter: 'brightness(0) invert(1)'
-                  }}
-                />
-                Другое
-              </button>
-            </div>
+              ★7,5
+            </span>
+            <span style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '16px' }}>1979</span>
+            <span style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '16px' }}>детектив</span>
+            <span style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '16px' }}>1 ч 47 мин</span>
           </div>
 
-          {/* Right side - Film Image */}
+          {/* Film Title */}
+          <h1 style={{
+            fontSize: '56px',
+            fontWeight: 700,
+            marginBottom: '20px',
+            color: '#fff',
+            lineHeight: '1.2'
+          }}>
+            {textContent}
+          </h1>
+
+          {/* Description */}
+          <p style={{
+            fontSize: '18px',
+            color: 'rgba(255, 255, 255, 0.8)',
+            lineHeight: '1.6',
+            marginBottom: '32px',
+            maxWidth: '600px'
+          }}>
+            Увлекательные приключения самого известного сыщика всех времен
+          </p>
+
+          {/* Buttons */}
           <div style={{
-            position: 'relative',
-            borderRadius: '16px',
-            overflow: 'hidden',
-            cursor: 'pointer',
-            transition: 'all 0.3s ease'
-          }}
-          onClick={openModal}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'scale(1.02)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'scale(1)';
-          }}
-          >
-            <img 
-              src={`/src/IMG/${replacement}.png`}
-              alt={textContent}
+            display: 'flex',
+            gap: '16px',
+            alignItems: 'center',
+            flexWrap: 'wrap'
+          }}>
+            <button 
+              onClick={openModalFilm} 
               style={{
-                width: '100%',
-                height: 'clamp(300px, 40vw, 500px)',
-                objectFit: 'cover',
-                display: 'block',
-                border: '2px solid rgba(100, 181, 246, 0.2)',
-                borderRadius: '16px',
+                padding: '12px 32px',
+                background: '#2563eb',
+                color: 'white',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontSize: '16px',
+                fontWeight: 600,
                 transition: 'all 0.3s ease'
               }}
-            />
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = '#1d4ed8';
+                e.currentTarget.style.transform = 'translateY(-2px)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = '#2563eb';
+                e.currentTarget.style.transform = 'translateY(0)';
+              }}
+            >
+              Трейлер
+            </button>
+            <button
+              style={{
+                padding: '12px 32px',
+                background: 'transparent',
+                color: 'white',
+                border: '1px solid rgba(255, 255, 255, 0.3)',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontSize: '16px',
+                fontWeight: 500,
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
+                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.5)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'transparent';
+                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+              }}
+            >
+              О фильме
+            </button>
+            <button
+              onClick={() => openModal()}
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '40%',
+                background: 'rgba(255, 255, 255, 0.1)',
+                border: '1px solid rgba(255, 255, 255, 0.2)',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
+              }}
+            >
+              <img src='../src/Vector/VectorFavorites.png' alt='VectorFavorites' width="24" height="24"></img>
+            </button>
+            <button
+            onClick={() => Repa()}
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '40%',
+                background: 'rgba(255, 255, 255, 0.1)',
+                border: '1px solid rgba(255, 255, 255, 0.2)',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
+              }}
+            >
+              <img src='../src/Vector/VectorUpdate.png' alt='VectorUpdate' width="24" height="24"></img>
+            </button>
           </div>
+        </div>
+
+        {/* Right side - Film Image */}
+        <div style={{
+          position: 'relative',
+          borderRadius: '12px',
+          overflow: 'hidden',
+          width: '680px',
+          height: '552px',
+          flexShrink: 0
+        }}>
+          <img 
+            src={`/src/IMG/${replacement}.png`}
+            alt={textContent}
+            style={{
+              width: '680px',
+              height: '552px',
+              objectFit: 'cover',
+              display: 'block',
+              borderRadius: '12px'
+            }}
+          />
         </div>
         <ModalFilm isOpenFilm={modalFilm} onClose={closeModalFilm}>
           <div>

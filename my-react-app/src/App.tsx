@@ -5,6 +5,8 @@ import { Login } from './Login';
 import {GenreComponent} from './GenreComponent'
 import {CollectionFavoritesFilm} from './CollectionFavoritesFilm';
 import { PageFilm } from './PageFilm';
+import { DefiniteGenreMovie } from './DefiniteGenreMovie';
+import { AccountUser } from './AccountUser';
 import './InisTest.css'
 
 const App = () => {
@@ -19,6 +21,8 @@ const App = () => {
         <Route path="/" element={<InisTest />} />
         <Route path='/collection' element={<CollectionFavoritesFilm></CollectionFavoritesFilm>} />
         <Route path='pagefilm' element={<PageFilm></PageFilm>}></Route>
+        <Route path='/definiteMovie' element={<DefiniteGenreMovie></DefiniteGenreMovie>}></Route>
+        <Route path='/account' element={<AccountUser></AccountUser>}></Route>
       </Routes>
     </Router>
     </div>
