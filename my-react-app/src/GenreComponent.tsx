@@ -102,14 +102,6 @@ export const GenreComponent: React.FC = () => {
     console.log(onInput);
   };
 
-  if (error) {
-    return <p>Error: {error}</p>;
-  }
-
-  if (!userData) {
-    return <p>Loading...</p>;
-  }
-
   return (
     <div style={{
       minHeight: '100vh',

@@ -11,6 +11,10 @@ type FavoriteFilm = {
 
 export const AccountUser: React.FC = () => {
     const navigate = useNavigate();
+
+    const [stateArrSrcName, setStateArrSrcName] = useState<{src: string, name: string}[]>([]);
+
+    const [switchReact, setSwitchReact] = useState(true);
     const [favorites, setFavorites] = useState<FavoriteFilm[]>(() =>
         JSON.parse(localStorage.getItem("favorites") || "[]")
     );
@@ -20,6 +24,10 @@ export const AccountUser: React.FC = () => {
     const userName = useMemo(() => {
         const storedName = localStorage.getItem("userDataName");
         return storedName && storedName.trim() !== "" ? storedName : "Гость";
+    }, []);
+
+    const userEmail = useMemo(() => {
+        return localStorage.getItem("userDataEmail");
     }, []);
 
     const resolvePosterSrc = (film: FavoriteFilm) => {
@@ -81,6 +89,34 @@ export const AccountUser: React.FC = () => {
             console.error("Error deleting favorite", err);
         }
     };
+
+    useEffect(() => {
+        const ArrSrcName = [
+            {src: "../src/Макет VK Маруся для диплома/top-1.png", name: "Беспринципные"},
+            {src: "../src/Макет VK Маруся для диплома/top-2.png", name: "Воздух"},
+            {src: "../src/Макет VK Маруся для диплома/top-3.png", name: "Лед 3"},
+            {src: "../src/Макет VK Маруся для диплома/top-4.png", name: "Внутри убийцы"},
+            {src: "../src/Макет VK Маруся для диплома/top-5.png", name: "Папины дочки"},
+            {src: "../src/Макет VK Маруся для диплома/top-6.png", name: "Холоп 2"},
+            {src: "../src/Макет VK Маруся для диплома/top-7.png", name: "Три Богатыря и Пуп Земли"},
+            {src: "../src/Макет VK Маруся для диплома/top-8.png", name: "Инспектор Гаврилов"},
+            {src: "../src/Макет VK Маруся для диплома/top-9.png", name: "Шифр"},
+            {src: "../src/Макет VK Маруся для диплома/top-10.png", name: "Командир"}
+        ];
+        setStateArrSrcName(ArrSrcName);
+    }, []);
+
+    // Функция для привязки название фильма по совпадению URL;
+    const funcFavorites = (posterSrc: string, film: FavoriteFilm) => {
+        localStorage.setItem("URL", posterSrc);
+        localStorage.setItem("FILM_ID", String(film.id ?? ""));
+        const films = stateArrSrcName.find(film => posterSrc.endsWith(film.src.split("/").pop()!));
+
+        if (films) {
+            localStorage.setItem("DataFilmName", films.name);
+        }
+        navigate("/pagefilm");
+    }
 
     return (
         <div
@@ -198,48 +234,47 @@ export const AccountUser: React.FC = () => {
                         Мой аккаунт
                     </h1>
                     <div style={{ display: "flex", gap: "20px", marginTop: "24px", flexWrap: "wrap" }}>
-                        <button
+                        <span
+                            onClick={() => setSwitchReact(true)}
                             style={{
-                                background: "transparent",
                                 color: "#fff",
-                                border: "none",
                                 fontSize: "18px",
-                                fontWeight: 600,
-                                position: "relative",
-                                padding: "0 4px 8px 4px",
+                                fontWeight: 400,
                                 cursor: "pointer",
+                                transition: "color 0.3s ease",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "8px",
                             }}
+                            onMouseEnter={(e) => (e.currentTarget.style.color = "#94a3b8")}
+                            onMouseLeave={(e) => (e.currentTarget.style.color = "#fff")}
                         >
-                            ❤ Избранные фильмы
-                            <span
-                                style={{
-                                    position: "absolute",
-                                    bottom: 0,
-                                    left: 0,
-                                    right: 0,
-                                    height: "3px",
-                                    background: "linear-gradient(135deg, #64b5f6 0%, #90caf9 100%)",
-                                    borderRadius: "999px",
-                                }}
-                            />
-                        </button>
-                        <button
+                            <img src="../src/Vector/VectorFavorites.png" style={{ width: "20px", height: "18.5px" }}></img>
+                             Избранные фильмы
+                        </span>
+                        <span
+                            onClick={() => setSwitchReact(false)}
                             style={{
-                                background: "transparent",
-                                color: "rgba(255,255,255,0.6)",
-                                border: "none",
+                                color: "#fff",
                                 fontSize: "18px",
-                                fontWeight: 600,
-                                paddingBottom: "8px",
+                                fontWeight: 400,
                                 cursor: "pointer",
+                                transition: "color 0.3s ease",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "8px",
                             }}
+                            onMouseEnter={(e) => (e.currentTarget.style.color = "#94a3b8")}
+                            onMouseLeave={(e) => (e.currentTarget.style.color = "#fff")}
                         >
-                            👤 Настройка аккаунта
-                        </button>
+                            <img src="../src/Vector/VectorUser.png" style={{ width: "16px", height: "21px" }}></img> 
+                            Настройка аккаунта
+                        </span>
+
                     </div>
                 </section>
 
-                <section>
+                {switchReact? <section>
                     {isLoading ? (
                         <p style={{ color: "#94a3b8", fontSize: "18px" }}>Загрузка избранных фильмов...</p>
                     ) : favorites.length === 0 ? (
@@ -302,6 +337,9 @@ export const AccountUser: React.FC = () => {
                                             </button>
                                         )}
                                         <img
+                                            onClick={() => {
+                                                funcFavorites(posterSrc, film);
+                                            }}  
                                             src={posterSrc || undefined}
                                             alt={film.name || "Избранный фильм"}
                                             style={{
@@ -320,7 +358,99 @@ export const AccountUser: React.FC = () => {
                             })}
                         </ul>
                     )}
-                </section>
+                </section>:
+                <div
+    style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-start",
+        gap: "24px",
+        borderRadius: "16px",
+        padding: "24px",
+        maxWidth: "300px",
+        margin: "0",
+    }}
+>
+    <div
+        style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "12px",
+        }}
+    >
+        <div
+            style={{
+                width: "48px",
+                height: "48px",
+                borderRadius: "50%",
+                background: "#94a3b8",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "20px",
+                fontWeight: "bold",
+                color: "#0e1c2a",
+            }}
+        >
+            {userName.charAt(0)}
+        </div>
+        <span style={{ fontSize: "18px", fontWeight: "bold", color: "#fff" }}>
+            {userName}
+        </span>
+    </div>
+
+    <div
+        style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "12px",
+        }}
+    >
+        <div
+            style={{
+                width: "48px",
+                height: "48px",
+                borderRadius: "50%",
+                background: "#94a3b8",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+            }}
+        >
+            <img
+                src="/src/Vector/VectorEmail.png"
+                alt="Email Icon"
+                style={{ width: "24px", height: "24px" }}
+            />
+        </div>
+        <span style={{ fontSize: "16px", color: "#94a3b8" }}>
+            {userEmail || "example@domain.com"}
+        </span>
+    </div>
+
+    <button
+        onClick={async () => {
+            await localStorage.removeItem("token");
+            navigate("/");
+        }}
+        style={{
+            background: "#3b82f6",
+            color: "#fff",
+            border: "none",
+            borderRadius: "8px",
+            padding: "12px 24px",
+            fontSize: "16px",
+            fontWeight: "bold",
+            cursor: "pointer",
+            transition: "background 0.3s ease",
+        }}
+        onMouseEnter={(e) => (e.currentTarget.style.background = "#2563eb")}
+        onMouseLeave={(e) => (e.currentTarget.style.background = "#3b82f6")}
+    >
+        Выйти из аккаунта
+    </button>
+</div>
+                }
             </main>
         </div>
     );

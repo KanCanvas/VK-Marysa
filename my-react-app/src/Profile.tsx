@@ -207,6 +207,7 @@ export const Profile = () => {
         const data: UserProfile = await response.json();
         setUserData(data); // Сохраняем имя и email пользователя
         localStorage.setItem("userDataName", data?.name);
+        localStorage.setItem("userDataEmail", data?.email);
       } catch (err) {
         console.error('Failed to fetch profile:', err)
         setError('Failed to fetch profile');
