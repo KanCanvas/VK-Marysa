@@ -1,11 +1,29 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { getPosterSrc } from './posterUtils';
+
+type FavoriteFilm = {
+    id?: string | number;
+    filmId?: string | number;
+    poster?: string;
+};
 
 export const CollectionFavoritesFilm: React.FC = () => {
-    const favoritess = JSON.parse(localStorage.getItem("favorites") || "[]");
+    const [favorites, setFavorites] = useState<FavoriteFilm[]>(() => JSON.parse(localStorage.getItem("favorites") || "[]"));
     const [hoveredId, setHoveredId] = useState<string | null>(null);
     const [trueFalse, setTrueFalse] = useState(true);
 
-    const handleFilmFavoritesGet = async () => {
+    const resolvePosterSrc = (film: FavoriteFilm) => {
+        if (film.poster && film.poster.trim() !== "") {
+            return film.poster.trim();
+        }
+        const numericId = film.filmId ?? film.id;
+        if (numericId !== undefined) {
+            return getPosterSrc(numericId);
+        }
+        return "";
+    };
+
+    const handleFilmFavoritesGet = useCallback(async () => {
         const token = localStorage.getItem("token");
         try{
             const response = await fetch("http://localhost:5000/favorites", {
@@ -19,12 +37,13 @@ export const CollectionFavoritesFilm: React.FC = () => {
     
             if(response.ok){
               const data = await response.json();
-              const fetchedFavorites = data.favorites || [];
+              const fetchedFavorites: FavoriteFilm[] = data.favorites || [];
               
               // Сохраняем сразу после получения
               localStorage.setItem("favorites", JSON.stringify(fetchedFavorites));
               localStorage.setItem("filmList", JSON.stringify(fetchedFavorites));
 
+              setFavorites(fetchedFavorites);
               setTrueFalse(true);
               
               return fetchedFavorites;
@@ -34,7 +53,7 @@ export const CollectionFavoritesFilm: React.FC = () => {
             console.error("Error fetching favorites:", err);
             return [];
         }
-    }
+    }, []);
 
     const handleSubmitDeleteFilm = async (filmID: string | number) => {
         const token = localStorage.getItem("token");
@@ -50,12 +69,16 @@ export const CollectionFavoritesFilm: React.FC = () => {
 
             if(response.ok){
                 setTrueFalse(false);
-                handleFilmFavoritesGet();
+                await handleFilmFavoritesGet();
             }
         } catch(err){
             console.error("Error", err);
         }
     }
+
+    useEffect(() => {
+        handleFilmFavoritesGet();
+    }, [handleFilmFavoritesGet]);
 
     return (
         <div style={{ 
@@ -73,7 +96,7 @@ export const CollectionFavoritesFilm: React.FC = () => {
                 fontWeight: 600,
                 textAlign: 'center'
             }}>
-                {favoritess.length > 0 ? 'Избранные фильмы' : 'Нет избранных фильмов'}
+                {favorites.length > 0 ? 'Избранные фильмы' : 'Нет избранных фильмов'}
             </h3>
             <ul style={{
                 display: 'flex',
@@ -84,12 +107,15 @@ export const CollectionFavoritesFilm: React.FC = () => {
                 margin: 0,
                 justifyContent: 'center'
             }}>
-                {trueFalse? favoritess.map((films: { filmId: string }) => {
-                    const isHovered = hoveredId === films.filmId;
+                {trueFalse? favorites.map((films: FavoriteFilm) => {
+                    const backendId = films.id ?? films.filmId;
+                    const filmUniqueId = String(backendId ?? Math.random());
+                    const posterSrc = resolvePosterSrc(films);
+                    const isHovered = hoveredId === filmUniqueId;
 
                     return (
                         <li 
-                            key={films.filmId}
+                            key={filmUniqueId}
                             style={{
                                 borderRadius: '12px',
                                 overflow: 'hidden',
@@ -103,13 +129,13 @@ export const CollectionFavoritesFilm: React.FC = () => {
                                 cursor: 'pointer',
                                 position: 'relative'
                             }}
-                            onMouseEnter={() => setHoveredId(films.filmId)}
+                            onMouseEnter={() => setHoveredId(filmUniqueId)}
                             onMouseLeave={() => setHoveredId(null)}
                         >
                             {isHovered && (
                                 <div  
                                     onClick={() => {
-                                        handleSubmitDeleteFilm(films.filmId);
+                                        handleSubmitDeleteFilm(films.filmId ?? films.id ?? "");
                                     }}
                                     style={{
                                         position: 'absolute',
@@ -139,14 +165,14 @@ export const CollectionFavoritesFilm: React.FC = () => {
                                 </div>
                             )}
                             <img 
-                                src={`/src/IMG/genre${films.filmId}.png `}
+                                src={posterSrc || undefined}
                                 style={{
                                     width: '120px',
                                     height: '160px',
                                     objectFit: 'cover',
                                     display: 'block'
                                 }}
-                                alt={`Film ${films.filmId}`}
+                                alt={`Film ${filmUniqueId}`}
                             />
                         </li>
                     );
